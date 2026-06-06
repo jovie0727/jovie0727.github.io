@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>轻享导航 | 现代资源聚合</title>
+    <!-- 使用 Google Material Symbols 作为图标库，同时兼容 Font Awesome 备用 -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0,1" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+
+        /* 整体布局容器 */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ========= 左侧导航栏 (sticky) ========= */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-right: 1px solid #e9eef3;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 2rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            z-index: 30;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.01);
+        }
+
+        /* Logo 区域 */
+        .logo-area {
+            margin-bottom: 2.5rem;
+            padding-left: 0.75rem;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo-sub {
+            font-size: 0.75rem;
+            color: #5b6e8c;
+            margin-top: 0.3rem;
+            font-weight: 400;
+        }
+
+        /* 导航按钮列表 */
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #334155;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+        }
+        .nav-btn .material-symbols-outlined {
+            font-size: 1.4rem;
+        }
+        .nav-btn:hover {
+            background: #f1f5f9;
+            color: #1e40af;
+        }
+        .nav-btn.active {
+            background: #eef2ff;
+            color: #2563eb;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(37,99,235,0.08);
+        }
+
+        /* 右侧主内容区 */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 1.5rem 2rem 4rem 2rem;
+            max-width: calc(100% - 280px);
+        }
+
+        /* 顶部搜索区 */
+        .search-section {
+            background: white;
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .engine-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: #f1f5f9;
+            padding: 0.25rem;
+            border-radius: 3rem;
+        }
+        .engine-btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #475569;
+        }
+        .engine-btn.active {
+            background: white;
+            color: #2563eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+        .search-input-wrapper {
+            flex: 2;
+            min-width: 200px;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .search-input {
+            flex: 1;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2.5rem;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+        }
+        .search-go {
+            background: #2563eb;
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 2.5rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-go:hover {
+            background: #1d4ed8;
+        }
+
+        /* 分类区块 */
+        .category-section {
+            scroll-margin-top: 80px;  /* 滚动监听偏移优化 */
+            margin-bottom: 3rem;
+        }
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.3px;
+            border-left: 5px solid #2563eb;
+            padding-left: 1rem;
+        }
+        /* 二级分类tab */
+        .sub-tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .sub-tab {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            color: #5b6e8c;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sub-tab.active {
+            background: #eef2ff;
+            color: #2563eb;
+        }
+        /* 卡片网格 */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        /* 卡片组件 */
+        .card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.25s ease;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.02);
+            border-color: #cbd5e1;
+            background: #fefefe;
+        }
+        .card-icon {
+            background: #f1f5f9;
+            width: 48px;
+            height: 48px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+        .card-content {
+            flex: 1;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+        .card-desc {
+            font-size: 0.8rem;
+            color: #5c6f87;
+            line-height: 1.4;
+        }
+
+        /* 手机端汉堡菜单 + 遮罩 */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            background: white;
+            border-radius: 999px;
+            padding: 0.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 40;
+            backdrop-filter: blur(2px);
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+                width: 75%;
+                max-width: 280px;
+                z-index: 45;
+                box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                max-width: 100%;
+                padding: 1rem 1.2rem 3rem 1.2rem;
+            }
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .overlay.active {
+                display: block;
+            }
+            .search-section {
+                margin-top: 3rem;
+            }
+        }
+
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eef2f6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b9c3d4;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- 手机遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    <!-- 移动端汉堡按钮 -->
+    <div class="mobile-header" id="menuToggle">
+        <span class="material-symbols-outlined">menu</span>
+    </div>
+
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <div class="logo">Navig<span style="color:#2563eb">X</span></div>
+            <div class="logo-sub">灵感 · 高效 · 聚合</div>
+        </div>
+        <div class="nav-menu" id="navMenu">
+            <!-- 动态js生成导航，以保证内容和右侧分类id联动 -->
+        </div>
+    </aside>
+
+    <!-- 右侧主要内容区 -->
+    <main class="main-content" id="mainContent">
+        <!-- 搜索区 -->
+        <div class="search-section">
+            <div class="engine-tabs" id="engineSwitch">
+                <button data-engine="baidu" class="engine-btn active">百度</button>
+                <button data-engine="google" class="engine-btn">Google</button>
+                <button data-engine="bing" class="engine-btn">Bing</button>
+            </div>
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" class="search-input" placeholder="搜索你感兴趣的内容..." autocomplete="off">
+                <button id="searchBtn" class="search-go">搜索</button>
+            </div>
+        </div>
+
+        <!-- 动态分类内容区 -->
+        <div id="categoriesContainer"></div>
+    </main>
+</div>
+
+<script>
+    // ---------- 数据结构：一级分类、二级分类、卡片数据 ----------
+    const siteData = [
+        {
+            id: "dev",
+            title: "开发工具",
+            icon: "code",
+            subCategories: [
+                { name: "前端框架", id: "frontend", cards: [
+                    { title: "React", desc: "用于构建用户界面的 JavaScript 库", url: "https://react.dev", icon: "⚛️" },
+                    { title: "Vue.js", desc: "渐进式 JavaScript 框架", url: "https://vuejs.org", icon: "💚" },
+                    { title: "Tailwind CSS", desc: "实用优先 CSS 框架", url: "https://tailwindcss.com", icon: "🎨" }
+                ]},
+                { name: "代码托管", id: "codehost", cards: [
+                    { title: "GitHub", desc: "全球最大的代码托管平台", url: "https://github.com", icon: "🐙" },
+                    { title: "GitLab", desc: "DevOps 生命周期工具", url: "https://gitlab.com", icon: "🦊" }
+                ]}
+            ]
+        },
+        {
+            id: "design",
+            title: "设计灵感",
+            icon: "palette",
+            subCategories: [
+                { name: "设计系统", id: "designsys", cards: [
+                    { title: "Material Design", desc: "Google 设计语言", url: "https://m3.material.io", icon: "🎨" },
+                    { title: "Ant Design", desc: "企业级 UI 设计语言", url: "https://ant.design", icon: "🐜" }
+                ]},
+                { name: "素材资源", id: "resource", cards: [
+                    { title: "Unsplash", desc: "免费高质量图片", url: "https://unsplash.com", icon: "📸" },
+                    { title: "Iconify", desc: "海量开源图标集", url: "https://iconify.design", icon: "✨" }
+                ]}
+            ]
+        },
+        {
+            id: "ai",
+            title: "AI 工具",
+            icon: "psychology",
+            subCategories: [
+                { name: "大语言模型", id: "llm", cards: [
+                    { title: "ChatGPT", desc: "OpenAI 对话助手", url: "https://chat.openai.com", icon: "🤖" },
+                    { title: "Claude", desc: "Anthropic 的 AI 助手", url: "https://claude.ai", icon: "🧠" }
+                ]},
+                { name: "AI 绘图", id: "aigen", cards: [
+                    { title: "Midjourney", desc: "顶尖 AI 绘画工具", url: "https://midjourney.com", icon: "🎨" },
+                    { title: "Stable Diffusion", desc: "开源图像生成", url: "https://stability.ai", icon: "🖼️" }
+                ]}
+            ]
+        },
+        {
+            id: "learn",
+            title: "学习成长",
+            icon: "school",
+            subCategories: [
+                { name: "技术教程", id: "tutorial", cards: [
+                    { title: "MDN Web Docs", desc: "权威 Web 技术文档", url: "https://developer.mozilla.org", icon: "📘" },
+                    { title: "freeCodeCamp", desc: "免费编程课程", url: "https://freecodecamp.org", icon: "🏕️" }
+                ]}
+            ]
+        }
+    ];
+
+    // 全局变量
+    let currentEngine = "baidu";   // baidu / google / bing
+    let activeSubTab = {};         // 存储每个一级分类下激活的二级分类id，例如 { dev: "frontend", design: "designsys" ... }
+    
+    // 初始化激活二级tab状态
+    function initActiveSubTabs() {
+        siteData.forEach(cat => {
+            if(cat.subCategories.length) {
+                activeSubTab[cat.id] = cat.subCategories[0].id;
+            }
+        });
+    }
+
+    // 生成左侧导航按钮html
+    function renderNavBar() {
+        const navContainer = document.getElementById('navMenu');
+        if(!navContainer) return;
+        navContainer.innerHTML = siteData.map(cat => `
+            <button class="nav-btn" data-nav-id="${cat.id}">
+                <span class="material-symbols-outlined">${cat.icon}</span>
+                <span>${cat.title}</span>
+            </button>
+        `).join('');
+        // 绑定点击事件（平滑滚动）
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = btn.dataset.navId;
+                const targetEl = document.getElementById(`section-${id}`);
+                if(targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                // 移动端自动关闭侧边栏
+                if(window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+        });
+    }
+
+    // 生成右侧所有内容: 分类区域 + 二级tab + 卡片网格
+    function renderContent() {
+        const container = document.getElementById('categoriesContainer');
+        if(!container) return;
+        let html = '';
+        for(let category of siteData) {
+            const catId = category.id;
+            const currentSubActive = activeSubTab[catId] || (category.subCategories[0]?.id);
+            html += `<div class="category-section" id="section-${catId}" data-category-id="${catId}">`;
+            html += `<h2 class="category-title">${category.title}</h2>`;
+            // 二级tab区域
+            if(category.subCategories.length > 0) {
+                html += `<div class="sub-tabs" data-cat-parent="${catId}">`;
+                for(let sub of category.subCategories) {
+                    const isActive = (currentSubActive === sub.id);
+                    html += `<button class="sub-tab ${isActive ? 'active' : ''}" data-sub-id="${sub.id}" data-parent="${catId}">${sub.name}</button>`;
+                }
+                html += `</div>`;
+                // 卡片网格区域: 根据当前活跃二级分类展示cards
+                const activeSub = category.subCategories.find(s => s.id === currentSubActive);
+                if(activeSub && activeSub.cards) {
+                    html += `<div class="cards-grid" id="grid-${catId}-${currentSubActive}">`;
+                    for(let card of activeSub.cards) {
+                        html += `
+                            <a href="${card.url}" target="_blank" class="card" rel="noopener noreferrer">
+                                <div class="card-icon">${card.icon}</div>
+                                <div class="card-content">
+                                    <div class="card-title">${card.title}</div>
+                                    <div class="card-desc">${card.desc}</div>
+                                </div>
+                            </a>
+                        `;
+                    }
+                    html += `</div>`;
+                } else {
+                    html += `<div class="cards-grid">暂无卡片数据</div>`;
+                }
+            } else {
+                html += `<div class="cards-grid">暂无二级分类</div>`;
+            }
+            html += `</div>`;
+        }
+        container.innerHTML = html;
+
+        // 绑定二级tab切换事件
+        document.querySelectorAll('.sub-tab').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const parentCat = btn.dataset.parent;
+                const subId = btn.dataset.subId;
+                if(!parentCat || !subId) return;
+                // 更新状态
+                activeSubTab[parentCat] = subId;
+                // 重新渲染内容(保持滚动位置大致不变, 使用局部刷新，但为了简单就重新渲染整个右侧内容)
+                renderContent();
+                // 高亮左侧导航 (根据滚动位置监听确保，但重新渲染后滚动位置不变可手动触发一次刷新高亮)
+                updateNavActiveByScroll();
+            });
+        });
+    }
+
+    // 滚动监听: 高亮左侧对应分类按钮
+    function initScrollSpy() {
+        const sections = document.querySelectorAll('.category-section');
+        const navBtns = document.querySelectorAll('.nav-btn');
+        if(sections.length === 0) return;
+        const observerOptions = {
+            rootMargin: "-80px 0px -40% 0px",
+            threshold: 0.3
+        };
+        const observerCallback = (entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    const id = entry.target.getAttribute('data-category-id');
+                    if(id) {
+                        // 移除所有active
+                        navBtns.forEach(btn => btn.classList.remove('active'));
+                        const activeBtn = document.querySelector(`.nav-btn[data-nav-id="${id}"]`);
+                        if(activeBtn) activeBtn.classList.add('active');
+                    }
+                }
+            });
+        };
+        const observer = new IntersectionObserver(observerCallback, observerOptions);
+        sections.forEach(section => observer.observe(section));
+        // 手动触发一次初始化
+        setTimeout(() => {
+            const visibleSection = [...sections].find(sec => {
+                const rect = sec.getBoundingClientRect();
+                return rect.top < 150 && rect.bottom > 100;
+            });
+            if(visibleSection) {
+                const id = visibleSection.getAttribute('data-category-id');
+                const activeBtn = document.querySelector(`.nav-btn[data-nav-id="${id}"]`);
+                if(activeBtn) navBtns.forEach(btn => btn.classList.remove('active')); activeBtn?.classList.add('active');
+            } else if(sections.length){
+                const firstId = sections[0].getAttribute('data-category-id');
+                document.querySelector(`.nav-btn[data-nav-id="${firstId}"]`)?.classList.add('active');
+            }
+        }, 100);
+    }
+
+    // 更新高亮(用于重新渲染后)
+    function updateNavActiveByScroll() {
+        const sections = document.querySelectorAll('.category-section');
+        if(!sections.length) return;
+        let currentActiveId = null;
+        for(let sec of sections) {
+            const rect = sec.getBoundingClientRect();
+            if(rect.top <= 120 && rect.bottom >= 100) {
+                currentActiveId = sec.getAttribute('data-category-id');
+                break;
+            }
+        }
+        if(!currentActiveId && sections.length) {
+            currentActiveId = sections[0].getAttribute('data-category-id');
+        }
+        if(currentActiveId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.querySelector(`.nav-btn[data-nav-id="${currentActiveId}"]`);
+            if(target) target.classList.add('active');
+        }
+    }
+
+    // 搜索逻辑 根据当前选中的引擎
+    function performSearch() {
+        const query = document.getElementById('searchInput').value.trim();
+        if(!query) return;
+        let searchUrl = '';
+        if(currentEngine === 'baidu') {
+            searchUrl = `https://www.baidu.com/s?wd=${encodeURIComponent(query)}`;
+        } else if(currentEngine === 'google') {
+            searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+        } else if(currentEngine === 'bing') {
+            searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(query)}`;
+        }
+        window.open(searchUrl, '_blank');
+    }
+
+    // 绑定搜索UI
+    function bindSearchEvents() {
+        const engineBtns = document.querySelectorAll('.engine-btn');
+        engineBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                engineBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentEngine = btn.dataset.engine;
+            });
+        });
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') performSearch();
+        });
+    }
+
+    // 移动端侧滑逻辑
+    let sidebar = document.getElementById('sidebar');
+    let overlay = document.getElementById('overlay');
+    let menuToggle = document.getElementById('menuToggle');
+    function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    if(menuToggle) {
+        menuToggle.addEventListener('click', openSidebar);
+    }
+    if(overlay) {
+        overlay.addEventListener('click', closeSidebar);
+    }
+    // 窗口改变时如果宽度大于768且侧边栏是open状态，移除状态
+    window.addEventListener('resize', () => {
+        if(window.innerWidth > 768 && sidebar.classList.contains('open')) {
+            closeSidebar();
+        }
+    });
+
+    // 初次渲染与重新渲染控制 需要同时重绘内容后绑定滚动监听
+    function initApp() {
+        initActiveSubTabs();
+        renderNavBar();
+        renderContent();    // 生成右侧完整内容
+        bindSearchEvents();
+        // 由于renderContent是重建DOM，滚动监听重新初始化
+        initScrollSpy();
+        // 手动绑定一次窗口滚动更新以防万一
+        window.addEventListener('scroll', () => {
+            updateNavActiveByScroll();
+        });
+        // 由于卡片点击在新标签打开已经由a标签实现，无需额外处理。额外处理卡片的微交互动画保留
+    }
+
+    initApp();
+</script>
+</body>
+</html>
